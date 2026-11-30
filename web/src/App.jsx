@@ -17,6 +17,8 @@ import { useGateway } from "./lib/gateway.js";
 import { PresentBar, PresentProvider, usePresent } from "./present/PresentMode.jsx";
 import TopMenu from "./top-menu/TopMenu.jsx";
 import TalkTrackDialog from "./talk-track/TalkTrackDialog.jsx";
+import HelpDialog from "./help-dialog/HelpDialog.jsx";
+import { HELP_SECTIONS } from "./helpContent";
 import talkMd from "../../docs/talk-track.md?raw";
 
 const PAGES = [["connect", "Connect"], ["server", "Server"], ["proxy", "Live proxy"], ["offline", "Scan a snapshot"], ["gateway", "Entitled listing"], ["stories", "Stories"], ["diagram", "How it fits"], ["limits", "Limits", true]];
@@ -27,6 +29,7 @@ const store = {
 
 function Shell() {
   const [talkOpen, setTalkOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const talkSteps = (() => {
     const steps = []; let n = 0;
     for (const line of talkMd.split("\n")) {
@@ -101,7 +104,7 @@ function Shell() {
           theme={{ value: theme === "system" ? "auto" : theme, onChange: (v) => setTheme(v === "auto" ? "system" : v) }}
           present={{ active: presentCtx?.present, onToggle: () => presentCtx?.set(!presentCtx?.present) }}
           talkTrack={{ active: talkOpen, onToggle: () => setTalkOpen((v) => !v) }}
-          help={{ href: "https://github.com/curtismu7/mcp-tools-LAB#readme" }}
+          help={{ onClick: () => setHelpOpen(true), title: "What this lab is, and what is simulated" }}
           version={modeInfo?.version || null}
           onReset={reset}
         >
@@ -126,6 +129,7 @@ function Shell() {
         {page === "diagram" && <Diagram theme={theme} onNavigate={setPage} gw={gw} />}
         {page === "limits" && <Limits />}
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={talkSteps} />
+      <HelpDialog isOpen={helpOpen} onClose={() => setHelpOpen(false)} sections={HELP_SECTIONS} docsUrl="https://github.com/curtismu7/mcp-tools-LAB#readme" />
 
       </main>
     </>
