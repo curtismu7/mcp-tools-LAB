@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fill, fillAll, tokensIn } from "../fill";
 import { DEFAULT_VERTICAL, STORIES, VERTICALS, storyById, verticalById } from "../stories";
 import { validateStory, validateVertical } from "../storySchema";
+import { AIRLINE, findRetiredNames } from "../../brand/airlineBrand.js";
 
 const good = () => JSON.parse(JSON.stringify(STORIES[0]));
 
@@ -82,17 +83,20 @@ describe("fill", () => {
   });
   it("falls back to the default (airlines) for an unknown vertical", () => {
     expect(DEFAULT_VERTICAL).toBe("airlines");
-    for (const bad of [undefined, null, "", "nope", "__proto__", "Airlines"]) expect(verticalById(bad).id).toBe("airlines");
+    for (const bad of [undefined, null, "", "nope", "__proto__", "Airlines"]) {
+      expect(verticalById(bad).id).toBe("airlines");
+      expect(verticalById(bad).displayName).toBe(AIRLINE.name);
+    }
   });
 });
 
-describe("AirGuard Airlines, the default story", () => {
+describe("the shared airline brand, the default story", () => {
   const air = verticalById(DEFAULT_VERTICAL);
   const rendered = JSON.stringify(STORIES.map((s) => fillAll(s, air)));
   it("is the airlines pack and names the airline", () => {
-    expect(air.id).toBe("airlines");
-    expect(air.displayName).toBe("AirGuard Airlines");
-    expect(JSON.stringify(air)).toMatch(/AirGuard Airlines/);
+    expect(air.id).toBe(AIRLINE.vertical);
+    expect(air.displayName).toBe(AIRLINE.name);
+    expect(JSON.stringify(air)).toContain(AIRLINE.name);
   });
   it("uses the A2A lab's cast and no host other than .example", () => {
     expect(air.cast.ada.name).toBe("Alice");
@@ -100,6 +104,9 @@ describe("AirGuard Airlines, the default story", () => {
     expect(JSON.stringify(air)).not.toMatch(/https?:|@[a-z0-9.-]+\.(com|net|org)/i);
   });
   it("every story resolves with no undefined token in the airline run", () => expect(rendered).not.toContain("⟨missing"));
+  it("finds no shared retired airline name in the rendered pack or stories", () => {
+    expect(findRetiredNames(JSON.stringify([air, rendered]))).toEqual([]);
+  });
   it("carries no retired or other-vertical brand or cast name in the airline run", () => {
     const retired = ["Meridian Air", "Meridian Journeys", "Skyline Air", "Northwind", "Contoso", "Tessera", "Fabrikam", "Harbor", "Vellum", "Mark", "Mary", "Priya", "Tom", "Ada", "Sam"];
     for (const name of retired) expect(rendered, name).not.toMatch(new RegExp(`\\b${name}\\b`));
