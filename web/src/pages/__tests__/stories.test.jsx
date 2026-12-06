@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import App from "../../App.jsx";
 import { mockServer } from "../../testUtil.js";
+import { AIRLINE } from "../../brand/airlineBrand.js";
 
 beforeEach(() => { window.location.hash = "stories"; try { localStorage.clear(); } catch { /* */ } delete document.documentElement.dataset.present; });
 afterEach(cleanup);
@@ -15,7 +16,8 @@ describe("Stories page and presenter mode", () => {
     render(<App />);
     const panel = await screen.findByTestId("story-panel");
     expect(panel).toHaveTextContent("Alice scans a vendor's flight-operations MCP server before any agent reads it");
-    expect(panel).toHaveTextContent("AirGuard Airlines");
+    expect(panel).toHaveTextContent(AIRLINE.name);
+    expect(panel).not.toHaveTextContent("{{brand.name}}");
     expect(screen.getByLabelText("Vertical")).toHaveValue("airlines");
     await user.selectOptions(screen.getByLabelText("Vertical"), "generic");
     expect(panel).toHaveTextContent("scans a third-party MCP server before any agent reads it");
